@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  supportai:
+    build: .
+    container_name: supportai-api
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: production
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+      DATABASE_URL: ${DATABASE_URL}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - supportai-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  # Optionnel: PostgreSQL pour la persistance
+  # postgres:
+  #   image: postgres:15
+  #   container_name: supportai-db
+  #   environment:
+  #     POSTGRES_DB: supportai
+  #     POSTGRES_USER: supportai
+  #     POSTGRES_PASSWORD: ${DB_PASSWORD}
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - supportai-network
+  #   restart: unless-stopped
+
+networks:
+  supportai-network:
+    driver: bridge
+
+# volumes:
+#   postgres_data:
